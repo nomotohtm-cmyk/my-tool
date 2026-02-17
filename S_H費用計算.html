@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Calculator - History</title>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #8d6e63;
+            --accent-color: #bcaaa4;
+            --bg-color: #fafaf5;
+            --container-bg: #fffcf8;
+            --text-color: #5d4037;
+            --border-color: #e8e0d9;
+            --input-bg: #fdfcf8;
+            --remove-btn-bg: #d87c7c;
+            --save-btn-bg: #f39c12;
+            --line-color: #06C755;
+        }
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            padding: 30px 20px;
+            margin: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d7ccc8' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .container {
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(141, 110, 99, 0.15), 0 4px 10px rgba(141, 110, 99, 0.05);
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid #f0ebe5;
+        }
+
+        /* タイトル入力エリア */
+        .title-input-group {
+            margin-bottom: 20px;
+        }
+        .title-input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid var(--accent-color);
+            border-radius: 12px;
+            box-sizing: border-box;
+            background: #fff;
+            color: var(--primary-color);
+        }
+        .title-input::placeholder { color: #d7ccc8; }
+        
+        .item-list { margin-bottom: 25px; }
+        .item-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        input {
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 15px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        input:focus, .title-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(141, 110, 99, 0.1);
+        }
+        input.name { flex: 2; }
+        input.amount { flex: 1; text-align: right; font-weight: bold; }
+
+        .remove-btn {
+            background: var(--remove-btn-bg);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .remove-btn:hover { background: #c06060; }
+
+        button.main-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            border: none;
+            margin-bottom: 10px;
+        }
+
+        .add-btn {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px dashed var(--accent-color);
+            margin-bottom: 25px;
+        }
+        .add-btn:hover { background: #fefcf9; border-color: var(--primary-color); }
+
+        .calc-btn {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 15px rgba(141, 110, 99, 0.3);
+        }
+        .calc-btn:hover { background: #7a5e53; transform: translateY(-2px); }
+
+        /* ボタンを横並びにするエリア */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            display: none; /* 計算後に表示 */
+        }
+        .save-btn {
+            background: #e67e22;
+            color: white;
+            flex: 1;
+        }
+        .line-btn {
+            background: var(--line-color);
+            color: white;
+            flex: 1;
+        }
+
+        .result-area {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f4f0e6;
+            border-radius: 20px;
+            position: relative;
+            margin-bottom: 30px;
+            display: none;
+        }
+        .result-area::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 2px dashed #e0d8c8;
+            border-radius: 15px;
+            pointer-events: none;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+        .total-row {
+            border-bottom: 2px dashed var(--accent-color);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: var(--primary-color);
+        }
+        .ratio-badge {
+            font-size: 0.8rem;
+            background: #e8e0d5;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-left: 8px;
+        }
+
+        /* 履歴エリア */
+        .history-section {
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+        .history-title {
+            text-align: center;
+            color: var(--accent-color);
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+        .history-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+        .h-title { font-weight: bold; color: var(--primary-color); }
+        .h-date { font-size: 0.8rem; color: #aaa; }
+        .h-detail { font-size: 0.9rem; display: flex; justify-content: space-between; margin-top: 4px;}
+        .del-history-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #eee;
+            color: #888;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="title-input-group">
+        <input type="text" id="calcTitle" class="title-input" placeholder="タイトル（例：2026年3月分）">
+    </div>
+
+    <div id="itemList" class="item-list">
+        <div class="item-row">
+            <input type="text" class="name" value="家賃">
+            <input type="number" class="amount" value="184000">
+            <button class="remove-btn" onclick="removeRow(this)">×</button>
+        </div>
+        <div class="item-row">
+            <input type="text" class="name" value="家族カード">
+            <input type="number" class="amount" value="0">
+            <button class="remove-btn" onclick="removeRow(this)">×</button>
+        </div>
+        <div class="item-row">
+            <input type="text" class="name" value="ガス電気">
+            <input type="number" class="amount" value="0">
+            <button class="remove-btn" onclick="removeRow(this)">×</button>
+        </div>
+        <div class="item-row">
+            <input type="text" class="name" value="水道">
+            <input type="number" class="amount" value="0">
+            <button class="remove-btn" onclick="removeRow(this)">×</button>
+        </div>
+    </div>
+
+    <button class="main-btn add-btn" onclick="addRow()">＋ 項目を追加する</button>
+    <button class="main-btn calc-btn" onclick="calculate()">合計を計算する</button>
+
+    <div id="resultArea" class="result-area">
+        <div class="result-row total-row">
+            <span>合計</span>
+            <span id="resTotal">¥0</span>
+        </div>
+        <div class="result-row">
+            <span>しょう <span class="ratio-badge">5</span></span>
+            <span id="resBoyfriend" style="font-weight:bold;">¥0</span>
+        </div>
+        <div class="result-row">
+            <span>ひとみ <span class="ratio-badge">3</span></span>
+            <span id="resMe" style="font-weight:bold;">¥0</span>
+        </div>
+    </div>
+
+    <div id="actionButtons" class="action-buttons">
+        <button class="main-btn save-btn" onclick="saveHistory()">履歴に保存</button>
+        <button class="main-btn line-btn" onclick="shareLine()">LINEで送る</button>
+    </div>
+
+    <div class="history-section">
+        <div class="history-title">- 保存された履歴 -</div>
+        <div id="historyList"></div>
+    </div>
+</div>
+
+<script>
+    let globalData = { total: 0, bf: 0, me: 0, details: "" };
+
+    // ページ読み込み時に履歴を表示
+    window.onload = function() {
+        loadHistory();
+    };
+
+    function addRow() {
+        const list = document.getElementById('itemList');
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `
+            <input type="text" class="name" placeholder="項目名">
+            <input type="number" class="amount" value="0">
+            <button class="remove-btn" onclick="removeRow(this)">×</button>
+        `;
+        list.appendChild(row);
+    }
+
+    function removeRow(btn) {
+        btn.parentNode.remove();
+    }
+
+    function calculate() {
+        const rows = document.querySelectorAll('.item-row');
+        let total = 0;
+        let details = "【今月の同棲費用】\n";
+        
+        rows.forEach(row => {
+            const name = row.querySelector('.name').value || "不明";
+            const amt = parseFloat(row.querySelector('.amount').value) || 0;
+            total += amt;
+            if(amt > 0) details += `・${name}: ${amt.toLocaleString()}円\n`;
+        });
+
+        const bfShare = Math.round(total * (5 / 8));
+        const meShare = total - bfShare;
+
+        globalData.total = total;
+        globalData.bf = bfShare;
+        globalData.me = meShare;
+        globalData.details = details;
+
+        document.getElementById('resTotal').innerText = "¥" + total.toLocaleString();
+        document.getElementById('resBoyfriend').innerText = "¥" + bfShare.toLocaleString();
+        document.getElementById('resMe').innerText = "¥" + meShare.toLocaleString();
+        
+        document.getElementById('resultArea').style.display = 'block';
+        document.getElementById('actionButtons').style.display = 'flex';
+        
+        document.getElementById('resultArea').scrollIntoView({behavior: "smooth", block: "nearest"});
+    }
+
+    function shareLine() {
+        const title = document.getElementById('calcTitle').value || "計算結果";
+        const message = `${title}\n${globalData.details}\n合計: ${globalData.total.toLocaleString()}円\n----------\n分担(5:3)\n・しょう: ${globalData.bf.toLocaleString()}円\n・ひとみ: ${globalData.me.toLocaleString()}円`;
+        const encodedMsg = encodeURIComponent(message);
+        window.location.href = `https://line.me/R/msg/text/?${encodedMsg}`;
+    }
+
+    // --- 履歴機能 ---
+
+    function saveHistory() {
+        if (globalData.total === 0) {
+            alert("まずは計算を行ってください");
+            return;
+        }
+
+        const titleInput = document.getElementById('calcTitle').value;
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}`;
+        const title = titleInput ? titleInput : dateStr;
+
+        const newItem = {
+            id: Date.now(), // ユニークID
+            title: title,
+            date: dateStr,
+            total: globalData.total,
+            bf: globalData.bf,
+            me: globalData.me
+        };
+
+        // ローカルストレージから取得して追加
+        let history = JSON.parse(localStorage.getItem('expenseHistory')) || [];
+        history.unshift(newItem); // 新しいものを先頭に
+        localStorage.setItem('expenseHistory', JSON.stringify(history));
+
+        loadHistory(); // 再描画
+        alert("履歴に保存しました！");
+    }
+
+    function loadHistory() {
+        const historyList = document.getElementById('historyList');
+        historyList.innerHTML = "";
+        const history = JSON.parse(localStorage.getItem('expenseHistory')) || [];
+
+        if (history.length === 0) {
+            historyList.innerHTML = "<div style='text-align:center; color:#ccc; font-size:0.8rem;'>履歴はありません</div>";
+            return;
+        }
+
+        history.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'history-card';
+            div.innerHTML = `
+                <button class="del-history-btn" onclick="deleteHistory(${item.id})">削除</button>
+                <div class="history-header">
+                    <span class="h-title">${item.title}</span>
+                    <span class="h-date">${item.date}</span>
+                </div>
+                <div class="h-detail">
+                    <span>合計: ¥${item.total.toLocaleString()}</span>
+                </div>
+                <div class="h-detail" style="color:#888;">
+                    <span>しょう: ¥${item.bf.toLocaleString()}</span>
+                    <span>ひとみ: ¥${item.me.toLocaleString()}</span>
+                </div>
+            `;
+            historyList.appendChild(div);
+        });
+    }
+
+    function deleteHistory(id) {
+        if(!confirm("この履歴を削除しますか？")) return;
+        
+        let history = JSON.parse(localStorage.getItem('expenseHistory')) || [];
+        history = history.filter(item => item.id !== id);
+        localStorage.setItem('expenseHistory', JSON.stringify(history));
+        loadHistory();
+    }
+</script>
+
+</body>
+</html>
